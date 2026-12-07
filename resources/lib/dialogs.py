@@ -2,11 +2,13 @@ from __future__ import (
     division, absolute_import, print_function, unicode_literals
 )
 
+import json  # TV PC patch: PlayNextDialog.play_next
 import xbmcgui
 import xbmc
 
 
 from .lazylogger import LazyLogger
+from .kodi_utils import HomeWindow  # TV PC patch: PlayNextDialog.play_next
 from .utils import seconds_to_ticks, ticks_to_seconds, translate_string, send_event_notification
 
 log = LazyLogger(__name__)
@@ -151,6 +153,7 @@ class PlayNextDialog(xbmcgui.WindowXMLDialog):
     action_exitkeys_id = None
     episode_info = None
     play_called = False
+    dismissed = False  # TV PC patch: Close or Back was pressed, so the countdown stops
 
     def __init__(self, *args, **kwargs):
         log.debug("PlayNextDialog: __init__")
@@ -182,8 +185,10 @@ class PlayNextDialog(xbmcgui.WindowXMLDialog):
     def onAction(self, action):
 
         if action.getId() == 10:  # ACTION_PREVIOUS_MENU
+            self.dismissed = True  # TV PC patch
             self.close()
         elif action.getId() == 92:  # ACTION_NAV_BACK
+            self.dismissed = True  # TV PC patch
             self.close()
         else:
             log.debug("PlayNextDialog: onAction: {0}".format(action.getId()))
@@ -191,17 +196,44 @@ class PlayNextDialog(xbmcgui.WindowXMLDialog):
     def onClick(self, control_id):
         if control_id == 3013:
             log.debug("PlayNextDialog: Play Next Episode")
-            self.play_called
-            self.close()
-            next_item_id = self.episode_info.get("Id")
-            log.debug("Playing Next Episode: {0}".format(next_item_id))
-            play_info = {}
-            play_info["item_id"] = next_item_id
-            play_info["auto_resume"] = "-1"
-            play_info["force_transcode"] = False
-            send_event_notification("jellycon_play_action", play_info)
+            self.play_next()  # TV PC patch: shared with the countdown in playnext.py
         elif control_id == 3014:
+            self.dismissed = True  # TV PC patch
             self.close()
+
+    def play_next(self):
+        # TV PC patch: Play now, also called when the countdown in playnext.py runs out. Upstream only read
+        # play_called here instead of setting it.
+        self.play_called = True
+        self.close()
+        # TV PC patch: starting the next episode stops this one, and JellyCon would then show its after-the-episode
+        # Up next prompt for it, over the episode that's starting. Mark this episode so stop_all_playback() skips
+        # the prompt. get_playing_data() copies now_playing into played_information every second, so change both.
+        try:
+            home_window = HomeWindow()
+            now_playing = json.loads(home_window.get_property('now_playing') or '{}')
+            if now_playing.get("play_action_type") == "play":
+                now_playing["play_action_type"] = "tvpc_play_next"
+                home_window.set_property('now_playing', json.dumps(now_playing))
+            played_information = json.loads(home_window.get_property('played_information') or '{}')
+            for data in played_information.values():
+                if data.get("currently_playing") and data.get("play_action_type") == "play":
+                    data["play_action_type"] = "tvpc_play_next"
+            home_window.set_property('played_information', json.dumps(played_information))
+        except Exception as error:
+            log.error("PlayNextDialog: couldn't mark the current episode: {0}".format(error))
+        next_item_id = self.episode_info.get("Id")
+        log.debug("Playing Next Episode: {0}".format(next_item_id))
+        play_info = {}
+        play_info["item_id"] = next_item_id
+        play_info["auto_resume"] = "-1"
+        play_info["force_transcode"] = False
+        send_event_notification("jellycon_play_action", play_info)
+
+    def set_countdown(self, seconds):
+        # TV PC patch: seconds left before the next episode starts, or None to hide the countdown. The layout shows
+        # it as "Starting in N s" from the window property.
+        self.setProperty('countdown', '' if seconds is None else str(int(seconds)))
 
     def set_episode_info(self, info):
         self.episode_info = info

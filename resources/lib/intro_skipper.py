@@ -39,6 +39,7 @@ class IntroSkipperService(threading.Thread):
 
         segments = None
         playing_item_id = None
+        hide_outro = False  # TV PC patch
 
         log.debug("SkipService: starting service")
 
@@ -55,6 +56,11 @@ class IntroSkipperService(threading.Thread):
                     if playing_item_id is None or playing_item_id != item_id:
                         log.debug("SkipService: item is new, retrieving media segments : {0}".format(item_id))
                         segments = get_media_segments(item_id)
+                        # TV PC patch: for an episode with a next one, the Up next card (playnext.py) takes over at
+                        # the credits, in the same corner, so no Skip button for them as well
+                        hide_outro = (play_data.get("item_type") == "Episode"
+                                      and play_data.get("next_episode") is not None
+                                      and xbmcaddon.Addon().getSetting('play_next_trigger_time') not in ('', '0'))
 
                     # Setting global playing item to current playing item
                     playing_item_id = item_id
@@ -63,6 +69,8 @@ class IntroSkipperService(threading.Thread):
 
                     for segment in segments:
                         segment_type = segment.get("Type")
+                        if segment_type == "Outro" and hide_outro:  # TV PC patch
+                            continue
                         dialog = skip_dialog.get(segment_type, None)
                         log.debug("SkipService: dialog is: {}".format(dialog))
                         skip_dialog[segment_type] = self.handle_dialog(plugin_path_real, dialog, item_id, current_ticks, player, segment)
