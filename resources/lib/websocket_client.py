@@ -237,8 +237,10 @@ class WebSocketClient(threading.Thread):
 
     def on_open(self, ws):
         # Wait to make sure previous keepalive cycle has ended
+        # (TV PC patch, 2026-10-19: waitForAbort instead of time.sleep(30), so this wait can't hold up quitting Kodi)
         if self.websocket_error:
-            time.sleep(30)
+            if self.monitor.waitForAbort(30):
+                return
             self.websocket_error = False
         log.debug("Connected")
         self.api.post_capabilities()
@@ -293,13 +295,18 @@ class WebSocketClient(threading.Thread):
     def stop_client(self):
 
         self._stop_websocket = True
+        # TV PC patch, 2026-10-19: cancel the pending keepalive timer. It's a non-daemon thread, and Kodi waits
+        # for every thread a script started, so quitting Kodi otherwise stalls until it fires (up to 30 s).
+        keepalive_timer = getattr(self, '_keepalive_timer', None)
+        if keepalive_timer is not None:
+            keepalive_timer.cancel()
         if self._client is not None:
             self._client.close()
         log.debug("Stopping WebSocket (stop_client called)")
 
     def send_keepalive(self, ws):
-        # Stop the keepalive cycle if an error has been detected
-        if self.websocket_error:
+        # Stop the keepalive cycle if an error has been detected, or the socket was closed (TV PC patch)
+        if self.websocket_error or not getattr(ws, 'keep_running', True):
             return
         keepalive_payload = json.dumps({"MessageType": "KeepAlive", "Data": 30})
         # Send the keepalive, or register an error
@@ -314,4 +321,5 @@ class WebSocketClient(threading.Thread):
     def schedule_keepalive(self, ws):
         # Schedule a keepalive message in 30 seconds
         timer = threading.Timer(30, self.send_keepalive, kwargs={'ws': ws})
+        self._keepalive_timer = timer  # TV PC patch: kept so stop_client() can cancel it
         timer.start()
