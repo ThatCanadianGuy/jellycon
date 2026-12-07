@@ -885,7 +885,10 @@ def search_results(params):
     if item_type == "person":
         url_path = "/Persons"
         url_params = {
-            "searchTerm": query,
+            # TV PC patch: query was quoted above and urlencode() below quotes it again. The media search further
+            # down is unquoted once on its way out (process_directory); this one isn't, so a name with a space in
+            # it ("tom hanks") reached the server as "tom%20hanks" and found nobody.
+            "searchTerm": unquote(query),
             "IncludePeople": True,
             "IncludeMedia": False,
             "IncludeGenres": False,
@@ -915,7 +918,8 @@ def search_results(params):
             person_name = item.get('Name')
             person_thumbnail = get_art_url(item, "Primary", server=server)
 
-            action_url = "{}?mode=NEW_SEARCH_PERSON&person_id={}".format(
+            # TV PC patch: upstream left "plugin://" and the "/" off this address, so choosing a person opened nothing.
+            action_url = "plugin://{}/?mode=NEW_SEARCH_PERSON&person_id={}".format(
                 addon_id, person_id
             )
 
