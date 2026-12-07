@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Arctic Fuse 3 version of JellyCon's Next Up pop-up (TV PC, 2026-10-19). Coordinates are 1920 x 1080.
+     A card in the bottom-right corner, drawn with the skin's panel texture, colours and fonts. The buttons
+     use the skin's focus style: white with dark text when focused, a faint fill otherwise.
+     Same control ids as JellyCon's default layout: 3011 series name and 3012 episode (JellyCon sets both),
+     3013 Play Next and 3014 Close. Kodi only loads this from the 1080i folder; see SkipDialog.xml.
+     The countdown (2026-10-19) comes from the TV PC patch in resources\lib\playnext.py, which sets the
+     window property "countdown" to the seconds left, or clears it.
+     A JellyCon update replaces the add-on folder and removes this file; C:\TVPC\kodi-overrides has a copy. -->
+<window>
+    <defaultcontrol always="true">3013</defaultcontrol>
+    <zorder>2</zorder>
+    <animation effect="fade" start="0" end="100" time="300">WindowOpen</animation>
+    <controls>
+        <control type="group">
+            <right>60</right>
+            <bottom>60</bottom>
+            <width>640</width>
+            <height>232</height>
+
+            <control type="image">
+                <left>0</left>
+                <top>0</top>
+                <width>640</width>
+                <height>232</height>
+                <texture border="30" colordiffuse="dialog_bg_90">common/dialog.png</texture>
+            </control>
+
+            <control type="label">
+                <left>36</left>
+                <top>24</top>
+                <width>568</width>
+                <height>30</height>
+                <label>Up next</label>
+                <font>font_tiny_bold</font>
+                <textcolor>dialog_fg_50</textcolor>
+                <align>left</align>
+                <aligny>center</aligny>
+            </control>
+
+            <control type="label">
+                <left>36</left>
+                <top>24</top>
+                <width>568</width>
+                <height>30</height>
+                <label>$INFO[Window.Property(countdown),Starting in , s]</label>
+                <font>font_tiny_bold</font>
+                <textcolor>dialog_fg_100</textcolor>
+                <align>right</align>
+                <aligny>center</aligny>
+                <visible>!String.IsEmpty(Window.Property(countdown))</visible>
+            </control>
+
+            <control type="label" id="3011">
+                <left>36</left>
+                <top>56</top>
+                <width>568</width>
+                <height>42</height>
+                <label></label>
+                <font>font_main_bold</font>
+                <textcolor>dialog_fg_100</textcolor>
+                <align>left</align>
+                <aligny>center</aligny>
+            </control>
+
+            <control type="label" id="3012">
+                <left>36</left>
+                <top>98</top>
+                <width>568</width>
+                <height>36</height>
+                <label></label>
+                <font>font_mini</font>
+                <textcolor>dialog_fg_70</textcolor>
+                <align>left</align>
+                <aligny>center</aligny>
+            </control>
+
+            <control type="grouplist">
+                <left>36</left>
+                <top>150</top>
+                <width>568</width>
+                <height>56</height>
+                <orientation>horizontal</orientation>
+                <itemgap>16</itemgap>
+
+                <control type="button" id="3013">
+                    <width>auto</width>
+                    <minwidth>170</minwidth>
+                    <height>56</height>
+                    <label>Play now</label>
+                    <font>font_mini_bold</font>
+                    <align>center</align>
+                    <aligny>center</aligny>
+                    <textoffsetx>32</textoffsetx>
+                    <textcolor>dialog_fg_70</textcolor>
+                    <focusedcolor>$VAR[ColorSelected]</focusedcolor>
+                    <texturefocus border="28" colordiffuse="$VAR[ColorHighlight]">common/dialog.png</texturefocus>
+                    <texturenofocus border="28" colordiffuse="dialog_fg_12">common/dialog.png</texturenofocus>
+                    <pulseonselect>false</pulseonselect>
+                </control>
+
+                <control type="button" id="3014">
+                    <width>auto</width>
+                    <minwidth>140</minwidth>
+                    <height>56</height>
+                    <label>Close</label>
+                    <font>font_mini_bold</font>
+                    <align>center</align>
+                    <aligny>center</aligny>
+                    <textoffsetx>32</textoffsetx>
+                    <textcolor>dialog_fg_70</textcolor>
+                    <focusedcolor>$VAR[ColorSelected]</focusedcolor>
+                    <texturefocus border="28" colordiffuse="$VAR[ColorHighlight]">common/dialog.png</texturefocus>
+                    <texturenofocus border="28" colordiffuse="dialog_fg_12">common/dialog.png</texturenofocus>
+                    <pulseonselect>false</pulseonselect>
+                </control>
+            </control>
+        </control>
+    </controls>
+</window>
