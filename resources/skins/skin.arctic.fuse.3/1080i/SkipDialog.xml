@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Arctic Fuse 3 version of JellyCon's Skip button (TV PC, 2026-10-19). Coordinates are 1920 x 1080.
+     Kodi looks for an add-on's skin-specific layouts only in the folder named after the current skin's
+     resolution folder, which for Arctic Fuse 3 is resources/skins/skin.arctic.fuse.3/1080i/. The 720p copies
+     added on 2026-10-17 were never loaded, so JellyCon's default 150 x 65 button kept being drawn in the
+     skin's white focus style.
+     Drawn with the skin's panel texture, colours, bold main font and skip icon, like its own skip marker.
+     Same control id as JellyCon's default layout (9000).
+     JellyCon calls show() on this dialog about every second while a segment plays, and each call re-runs the
+     window's open animation and onload actions, so this layout has neither.
+     The button only draws the pill; the icon and the word are separate controls on top of it. (Kodi applies a
+     button's text offset on both sides, so a label pushed right past the icon would be squeezed and scroll.)
+     A JellyCon update replaces the add-on folder and removes this file; C:\TVPC\kodi-overrides has a copy. -->
+<window>
+    <defaultcontrol always="true">9000</defaultcontrol>
+    <zorder>2</zorder>
+    <controls>
+        <control type="group">
+            <right>60</right>
+            <bottom>60</bottom>
+            <width>160</width>
+            <height>60</height>
+
+            <control type="button" id="9000">
+                <left>0</left>
+                <top>0</top>
+                <width>160</width>
+                <height>60</height>
+                <label></label>
+                <texturefocus border="30" colordiffuse="dialog_bg_90">common/dialog.png</texturefocus>
+                <texturenofocus border="30" colordiffuse="dialog_bg_70">common/dialog.png</texturenofocus>
+                <pulseonselect>false</pulseonselect>
+            </control>
+
+            <control type="image">
+                <left>14</left>
+                <top>0</top>
+                <width>60</width>
+                <height>60</height>
+                <texture colordiffuse="dialog_fg_100">special://skin/extras/icons/forward-step.png</texture>
+            </control>
+
+            <control type="label">
+                <left>70</left>
+                <top>0</top>
+                <width>80</width>
+                <height>60</height>
+                <label>Skip</label>
+                <font>font_main_bold</font>
+                <textcolor>dialog_fg_100</textcolor>
+                <align>left</align>
+                <aligny>center</aligny>
+            </control>
+        </control>
+    </controls>
+</window>
